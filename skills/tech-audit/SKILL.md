@@ -66,11 +66,16 @@ Exit code 4 says nothing about the website. Claude's cloud workspace often only 
 
 Mention the trade-off: allowing any website lets code in their chats reach any website. Adding only the site's domain is tighter, but it can block fonts, scripts and images from other domains, so the speed results would not be reliable. In that case recommend leaving out area 5.
 
-## 3. Choose sitemaps (always the first popup)
+## 3. Choose sitemaps (always the first question)
 
 If the site has 2 or more sitemaps, this is always the first question, even if the user already named pages or checks. Show it on its own, straight after the checklist, and wait for the answer before asking anything else.
 
-`discover` prints the finished popup as `SITEMAP_POPUP=`. Pass its questions to the question tool exactly as printed: same order, labels and descriptions. Every sitemap must be a clickable option. Don't shorten the list, merge it with other questions, or ask the user to type numbers instead. If the tool takes fewer questions at a time, show the rest in a second popup.
+Every sitemap must be a clickable option in one list. `discover` prints it ready-made in two versions:
+
+1. **Form (use this whenever possible).** If an inline HTML tool is available, such as `show_widget` from the Visualizer, load its form (elicitation) guide if it has one, then pass the `SITEMAP_FORM=` HTML exactly as printed. Say "Choose the sitemaps to use", then end your reply. The choice arrives as the user's next message, such as `Sitemap details — Sitemaps: sitemap-blogs.xml, sitemap-core.xml`.
+2. **Popup (only if there is no such tool, for example in a terminal).** Pass the `SITEMAP_POPUP=` questions to the question tool exactly as printed. It splits the list over several questions, because each holds at most 4 options.
+
+Never shorten the list, merge it with other questions, or ask the user to type numbers instead.
 
 Then match the chosen labels to `SITEMAP_NUMBERS` and record the answer:
 
@@ -78,7 +83,7 @@ Then match the chosen labels to `SITEMAP_NUMBERS` and record the answer:
 GX pick W sitemaps 2,4
 ```
 
-Use `all` if "All sitemaps" was chosen, with or without others, or if the user skipped the popup. The command prints `PAGES_AVAILABLE=<n>`. Use that number in the pages popup. `pick` refuses to choose pages (exit code 5) until this is done.
+Use `all` if "All sitemaps" was chosen, with or without others, or if the user skipped it. The command prints `PAGES_AVAILABLE=<n>`. Use that number in the pages popup. `pick` refuses to choose pages (exit code 5) until this is done.
 
 If `discover` says the popup is not needed, there is only one source of pages. Say which one is being used and go on to step 4.
 
@@ -109,7 +114,7 @@ Show the 6 areas, one line each with the number of checks, from `references/chec
 - 20 critical checks only
 - Choose areas
 
-For "Choose areas", ask two multi-select questions together, because a card holds at most 4 options: "Which content areas?" (1 Crawl & Index, 2 AI & Answer Engines, 3 On-page SEO) and "Which technical areas?" (4 Structured Data, 5 Speed, 6 Links & Security).
+For "Choose areas", run `GX cards areas` and show the `AREAS_FORM=` HTML the same way as the sitemap form. Without an inline HTML tool, ask two multi-select questions together: "Which content areas?" (1 Crawl & Index, 2 AI & Answer Engines, 3 On-page SEO) and "Which technical areas?" (4 Structured Data, 5 Speed, 6 Links & Security).
 
 The spec is `all`, `critical`, or area numbers such as `1,3,5`. Without area 5, Lighthouse is skipped and the audit is much faster. Critical checks include speed, so they still run Lighthouse.
 
