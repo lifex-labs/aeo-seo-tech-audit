@@ -20,9 +20,11 @@ These instructions apply only to the audit. Help with anything else the user ask
 
 Use the clickable question tool available in this app (for example `AskUserQuestion` or `ask_user_input`). Cards usually allow 2 to 4 options and add their own free-text choice, so never add an "Other" option. If no such tool exists, ask the same question as a short numbered list and wait for the reply.
 
-Skip any question the user has already answered. For example, "audit the homepage of example.com, all checks" needs no cards.
+Ask one thing at a time, in this order: sitemaps, pages, checks, confirmation. Each gets its own popup, and you wait for the answer before showing the next. Never combine steps in one popup.
 
-If nobody is there to answer, such as in a scheduled run, use these defaults and say so in the result: all sitemaps, all checks, and every page if the site has 25 or fewer, otherwise a random sample of 25.
+Except for sitemaps, skip a question the user has already answered. For example, "audit the homepage of example.com, all checks" needs only the sitemap popup.
+
+If nobody is there to answer, such as in a scheduled run, use these defaults and say so in the result: all sitemaps (`GX pick W sitemaps all`), all checks, and every page if the site has 25 or fewer, otherwise a random sample of 25.
 
 ## 1. Set up
 
@@ -50,7 +52,7 @@ GX discover <url> W
 
 | Exit code | Meaning | What to do |
 |---|---|---|
-| 0 | Auditable | Show one compact ✓/✗ list: reachable, robots.txt, readable without JavaScript, llms.txt, sitemaps and page count. If the site redirected to another host, say which host is being audited. |
+| 0 | Auditable | Show one compact ✓/✗ list: reachable, robots.txt, readable without JavaScript, llms.txt, number of sitemaps and pages. If the site redirected to another host, say which host is being audited. |
 | 2 | Not auditable | Say "I can't audit <site>: <reason>" and stop. Don't work around it. |
 | 4 | This workspace can't open the site | Follow "Network access" below. |
 
@@ -64,11 +66,21 @@ Exit code 4 says nothing about the website. Claude's cloud workspace often only 
 
 Mention the trade-off: allowing any website lets code in their chats reach any website. Adding only the site's domain is tighter, but it can block fonts, scripts and images from other domains, so the speed results would not be reliable. In that case recommend leaving out area 5.
 
-## 3. Choose sitemaps (only if 2 or more were found)
+## 3. Choose sitemaps (always the first popup)
 
-Ask "Which sitemaps should I use?" (choose several), with labels like "sitemap-blog.xml · 153 URLs". If there are more than 4, offer "All sitemaps (N URLs)" and the 3 largest, and list every sitemap numbered in the message so the user can type numbers.
+If the site has 2 or more sitemaps, this is always the first question, even if the user already named pages or checks. Show it on its own, straight after the checklist, and wait for the answer before asking anything else.
 
-Add the choice to every `pick` command: `--sitemaps 1,3` or `--sitemaps all`.
+`discover` prints the finished popup as `SITEMAP_POPUP=`. Pass its questions to the question tool exactly as printed: same order, labels and descriptions. Every sitemap must be a clickable option. Don't shorten the list, merge it with other questions, or ask the user to type numbers instead. If the tool takes fewer questions at a time, show the rest in a second popup.
+
+Then match the chosen labels to `SITEMAP_NUMBERS` and record the answer:
+
+```bash
+GX pick W sitemaps 2,4
+```
+
+Use `all` if "All sitemaps" was chosen, with or without others, or if the user skipped the popup. The command prints `PAGES_AVAILABLE=<n>`. Use that number in the pages popup. `pick` refuses to choose pages (exit code 5) until this is done.
+
+If `discover` says the popup is not needed, there is only one source of pages. Say which one is being used and go on to step 4.
 
 ## 4. Choose pages
 
@@ -78,10 +90,10 @@ Ask "Which pages should I audit?":
 |---|---|
 | Random sample of 25 | `GX pick W sample 25` |
 | Only the homepage | `GX pick W home` |
-| All N pages | `GX pick W all` |
+| All N pages (N = `PAGES_AVAILABLE`) | `GX pick W all` |
 | I'll choose the pages | see below |
 
-If the site has 25 pages or fewer, leave out the sample option. If the user types a number, use `sample <n>`. If they paste addresses or paths, use `GX pick W urls "<text>"`, and mention any address that was skipped for being on another site.
+If 25 pages or fewer are available, leave out the sample option. If the user types a number, use `sample <n>`. If they paste addresses or paths, use `GX pick W urls "<text>"`, and mention any address that was skipped for being on another site.
 
 **Sample:** show the numbered list and ask "Audit these pages?" with Yes / Reshuffle / Choose differently. Reshuffle runs the same command again.
 

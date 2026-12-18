@@ -2,6 +2,7 @@ import sys, gzip, re, os
 from concurrent.futures import ThreadPoolExecutor
 from common import *
 from checks import soup_of, words
+import cards
 
 
 def say(m):
@@ -41,6 +42,8 @@ def main(site, wd):
     if not re.match(r"https?://", site):
         site = "https://" + site
     res = {"input": site, "auditable": False}
+    if os.path.exists(wd + "/sitemaps.json"):
+        os.remove(wd + "/sitemaps.json")
 
     def stop(why):
         res["reason"] = why
@@ -189,6 +192,7 @@ def main(site, wd):
     )
     jsave(wd + "/discovery.json", res)
     say("AUDITABLE")
+    cards.show(res)
 
 
 if __name__ == "__main__":

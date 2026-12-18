@@ -115,12 +115,27 @@ def xlsx_parse(f):
 if __name__ == "__main__":
     wd, mode = sys.argv[1], sys.argv[2]
     a = sys.argv[3:]
-    sm = "all"
-    if "--sitemaps" in a:
-        i = a.index("--sitemaps")
-        sm = a[i + 1]
-        a = a[:i] + a[i + 2 :]
-    d, us = pool(wd, sm)
+    count = len(jload(wd + "/discovery.json")["sitemaps"])
+    if mode == "sitemaps":
+        # record the answer to the sitemap popup: "all", or numbers such as 1,3
+        sm = ",".join(a).strip().lower() or "all"
+        numbers = [x for x in re.split(r"[,\s]+", sm) if x]
+        if sm != "all" and not all(x.isdigit() and 1 <= int(x) <= count for x in numbers):
+            print("NOT VALID: use all, or numbers from 1 to %d" % count)
+            sys.exit(64)
+        jsave(wd + "/sitemaps.json", sm)
+        print("SITEMAPS=%s PAGES_AVAILABLE=%d" % (sm, len(pool(wd, sm)[1])))
+        sys.exit()
+    sm = jload(wd + "/sitemaps.json")
+    if sm is None and count > 1:
+        print(
+            "SITEMAPS NOT CHOSEN: show the sitemap popup below and record the answer before choosing pages."
+        )
+        import cards
+
+        cards.show(jload(wd + "/discovery.json"))
+        sys.exit(5)
+    d, us = pool(wd, sm or "all")
     o = d["origin"]
     if mode == "home":
         sel = [us[0]]
