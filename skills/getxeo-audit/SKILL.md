@@ -98,11 +98,13 @@ Ask "Which pages should I audit?":
 | All N pages (N = `PAGES_AVAILABLE`) | `GX pick W all` |
 | I'll choose the pages | see below |
 
-If 25 pages or fewer are available, leave out the sample option. If the user types a number, use `sample <n>`. If they paste addresses or paths, use `GX pick W urls "<text>"`, and mention any address that was skipped for being on another site.
+If 25 pages or fewer are available, leave out the sample option. If the user types a number, use `sample <n>`. If they paste addresses or paths without being asked, use `GX pick W urls "<text>"`, and mention any address that was skipped for being on another site.
 
 **Sample:** show the numbered list and ask "Audit these pages?" with Yes / Reshuffle / Choose differently. Reshuffle runs the same command again.
 
-**I'll choose the pages:** ask them to paste addresses, or offer a spreadsheet. For the spreadsheet, run `GX pick W xlsx-make` and send `W/select-pages.xlsx` with: "Set Select to Yes for the pages you want, save, and attach the file here." When it comes back, run `GX pick W xlsx-parse <file>`. If no pages were selected, say so and ask again.
+**I'll choose the pages:** always send the Excel file straight away. Don't ask how they want to choose, and don't offer pasting addresses or any other option. Run `GX pick W xlsx-make`, send `W/select-pages.xlsx` as a downloadable file, and say only: "Here's an Excel file with all <n> pages. Set Select to Yes for the pages you want, save it, and attach it here." Then end your reply.
+
+When the file comes back, run `GX pick W xlsx-parse <file>`. If no pages were selected, say so and ask them to attach it again.
 
 `pick` prints `PAGES=<n> ETA_MIN=<lo>-<hi>`.
 
