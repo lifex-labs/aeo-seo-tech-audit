@@ -34,7 +34,7 @@ Claude checks that the site can be audited, then lets you choose the pages and c
 
 - **Runs:** the Python, Node.js and shell scripts in `skills/tech-audit/engine`, plus headless Chrome. It copies the scripts to `~/getxeo-audit/engine` and saves audits in `~/getxeo-audit/runs`. It never uses sudo.
 - **Downloads on first use:** Lighthouse, the report fonts and their dependencies from npm, at the versions pinned in `package-lock.json`. If they are missing, it also downloads four Python libraries from PyPI.
-- **Connects to:** the website being audited, including any third-party resources its pages load in Chrome. It identifies itself as `GetXEOTechAuditBot` in its own page requests. It respects robots.txt and does not bypass logins, firewalls or bot protection.
+- **Connects to:** the website being audited, including any third-party resources its pages load in Chrome. It identifies itself as `GetXEOTechAuditBot` in its own page requests. It visits as an anonymous visitor and never uses logins saved on your computer. It respects robots.txt and does not bypass logins, firewalls or bot protection.
 - **Sends to GetXEO:** nothing. There is no tracking and nothing to sign up for. The audit results stay where the audit ran and in your Claude conversation.
 
 To remove everything it saved, delete the `~/getxeo-audit` folder.

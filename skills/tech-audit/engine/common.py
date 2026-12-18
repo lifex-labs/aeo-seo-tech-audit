@@ -10,10 +10,21 @@ UA = "Mozilla/5.0 (compatible; GetXEOTechAuditBot/1.0)"
 _tl = threading.local()
 
 
+class AnonymousSession(requests.Session):
+    """Visits pages as an anonymous visitor, and never uses logins saved on the computer."""
+
+    def __init__(self):
+        super().__init__()
+        self.auth = lambda request: request  # stops the library from looking up a saved login
+
+    def rebuild_auth(self, prepared_request, response):
+        prepared_request.headers.pop("Authorization", None)  # the same, after a redirect
+
+
 def S():
     s = getattr(_tl, "s", None)
     if not s:
-        s = requests.Session()
+        s = AnonymousSession()
         s.headers.update(
             {
                 "User-Agent": UA,
