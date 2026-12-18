@@ -25,7 +25,7 @@ Claude checks that the site can be audited, then lets you choose the pages and c
 
 ## Requirements
 
-- **Network access to the site you audit.** Claude's cloud workspace may block it by default. On a paid individual plan, change this in claude.ai under Settings > Capabilities. On Team and Enterprise, an owner changes it under Organization settings > Capabilities. Claude tells you if this is needed.
+- **Network access to the site you audit.** Claude's cloud workspace may block it by default. On a paid individual plan, change this under Settings > Capabilities > Allowed websites. On Team and Enterprise, an owner changes it under Organization settings > Capabilities. Claude tells you if this is needed.
 - **On your own computer (Claude Code):** Linux or macOS, Python 3, and Node.js 18.20 or newer. Windows has not been tested.
 
 ## What it runs, downloads and sends

@@ -58,11 +58,11 @@ GX discover <url> W
 
 Exit code 4 says nothing about the website. Claude's cloud workspace often only allows certain addresses. Don't try other ways to reach the site. Tell the user which of these fits:
 
-- **Paid individual plan:** in claude.ai on the web, open Settings > Capabilities and, under the network settings for code execution, either allow all domains or add the site's domain and its `www` version. Then start a new chat and ask again.
+- **Paid individual plan:** open Settings > Capabilities. Check that "Use the internet while making files" is on. Next to "Allowed websites", select Manage, then either allow any website or add the site's domain and its `www` version. Then run the `discover` command again. If it is still blocked, ask them to start a new chat.
 - **Team or Enterprise:** an owner can change the same setting under Organization settings > Capabilities.
 - **Free plan, or if they prefer not to change it:** run the audit in Claude Code on their own computer, where the plugin uses the computer's own connection.
 
-Mention the trade-off: allowing all domains lets code in their chats reach any website. Adding only the site's domain is tighter, but it can block fonts, scripts and images from other domains, so the speed results would not be reliable. In that case recommend leaving out area 5.
+Mention the trade-off: allowing any website lets code in their chats reach any website. Adding only the site's domain is tighter, but it can block fonts, scripts and images from other domains, so the speed results would not be reliable. In that case recommend leaving out area 5.
 
 ## 3. Choose sitemaps (only if 2 or more were found)
 
