@@ -663,6 +663,8 @@ def lighthouse(url, wd, mark, timeout=200, tries=2, log=None):
     for i in range(tries):
         f = os.path.join(wd, "lh_%s.json" % mark)
         cmd = [
+            "env",
+            "CHROME_PATH=%s" % (chrome() or ""),  # tells Lighthouse which Chrome to start
             lh,
             url,
             "--quiet",
@@ -672,7 +674,6 @@ def lighthouse(url, wd, mark, timeout=200, tries=2, log=None):
             "--max-wait-for-load=45000",
             "--chrome-flags=" + " ".join(CFLAGS + ["--getxeo-run=" + mark]),
         ]
-        os.environ["CHROME_PATH"] = chrome() or ""  # tells Lighthouse which Chrome to start
         p = subprocess.Popen(
             cmd,
             stdout=subprocess.DEVNULL,
