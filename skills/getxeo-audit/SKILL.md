@@ -1,5 +1,5 @@
 ---
-name: tech-audit
+name: getxeo-audit
 description: Runs a technical AEO (answer engine optimization) and SEO audit of a public website and produces a PDF report and a Markdown fix plan. Use when the user asks for a technical SEO, AEO, GEO or AI-search audit of a site, a Lighthouse speed audit across pages, or a check of robots.txt, llms.txt, sitemaps, structured data or AI-crawler access. Also use to explain, resume, stop or re-run one of these audits.
 ---
 

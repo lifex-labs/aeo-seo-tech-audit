@@ -4,7 +4,7 @@
   "description": "Claude plugins by GetXEO",
   "plugins": [
     {
-      "name": "getxeo-tech-audit",
+      "name": "getxeo-audit",
       "source": "./",
       "description": "Technical AEO and SEO audits for any public website."
     }
