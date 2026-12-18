@@ -1,5 +1,7 @@
 # AEO & SEO Tech Audit by GetXEO
 
+**GetXEO - Frontier AI platform for AEO, GEO & SEO.**
+
 A Claude plugin that runs a technical AEO (answer engine optimization) and SEO audit on any public website. It runs up to 55 checks, measures speed with Lighthouse, re-checks every problem it finds, and gives you a PDF report and a Markdown fix plan you can hand to an AI coding agent.
 
 ## Use it
