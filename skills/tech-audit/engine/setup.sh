@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Prepares the GetXEO Tech Audit engine. Safe to run again.
 # Usage: bash setup.sh [folder]
-# It copies the engine to ~/getxeo-audit/engine (plugin folders can be read-only)
+# It copies the engine to ~/getxeo-audit-chatgpt/engine (plugin folders can be read-only)
 # and installs the pinned packages there. It never uses sudo.
 set -u
 SRC="$(cd "$(dirname "$0")" && pwd)"
-base=~/getxeo-audit
+base=~/getxeo-audit-chatgpt
 [ -n "${1:-}" ] && base="$1"
 E="$base/engine"
 log() { echo "[setup] $*"; }

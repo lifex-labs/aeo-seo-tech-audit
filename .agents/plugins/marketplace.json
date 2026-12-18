@@ -1,0 +1,12 @@
+{
+  "name": "getxeo",
+  "interface": { "displayName": "GetXEO" },
+  "plugins": [
+    {
+      "name": "getxeo-tech-audit",
+      "source": { "source": "local", "path": "./" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

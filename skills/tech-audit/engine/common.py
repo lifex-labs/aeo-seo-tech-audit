@@ -56,6 +56,11 @@ def network_blocked(r):
     return isinstance(r, requests.exceptions.ProxyError)
 
 
+def no_internet():
+    # True where nothing can be reached, as in ChatGPT's command sandbox before the user approves it.
+    return not any(ok(get("https://%s/" % h, timeout=10)) for h in ("registry.npmjs.org", "pypi.org"))
+
+
 def direct_connection_works(site):
     # False where every visit must go through an HTTPS-only gateway, as in some cloud workspaces.
     # An http:// address can't be tested there.

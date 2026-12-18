@@ -117,7 +117,7 @@ if __name__ == "__main__":
     a = sys.argv[3:]
     count = len(jload(wd + "/discovery.json")["sitemaps"])
     if mode == "sitemaps":
-        # record the answer to the sitemap popup: "all", or numbers such as 1,3
+        # record the answer to the sitemap question: "all", or numbers such as 1,3
         sm = ",".join(a).strip().lower() or "all"
         numbers = [x for x in re.split(r"[,\s]+", sm) if x]
         if sm != "all" and not all(x.isdigit() and 1 <= int(x) <= count for x in numbers):
@@ -129,7 +129,7 @@ if __name__ == "__main__":
     sm = jload(wd + "/sitemaps.json")
     if sm is None and count > 1:
         print(
-            "SITEMAPS NOT CHOSEN: show the sitemap popup below and record the answer before choosing pages."
+            "SITEMAPS NOT CHOSEN: ask the sitemap question below and record the answer before choosing pages."
         )
         import cards
 

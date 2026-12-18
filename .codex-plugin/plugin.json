@@ -1,0 +1,32 @@
+{
+  "name": "getxeo-tech-audit",
+  "version": "1.3.0",
+  "description": "Runs a technical AEO and SEO audit on any public website with up to 55 checks and Lighthouse speed tests, then produces a PDF report and a Markdown fix plan for an AI coding agent.",
+  "author": {
+    "name": "GetXEO",
+    "url": "https://getxeo.ai"
+  },
+  "homepage": "https://getxeo.ai",
+  "repository": "https://github.com/lifex-labs/aeo-seo-tech-audit",
+  "keywords": ["seo", "aeo", "technical-seo", "site-audit", "lighthouse"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "AEO & SEO Tech Audit by GetXEO",
+    "shortDescription": "Technical AEO and SEO audits for any public website",
+    "longDescription": "GetXEO - Frontier AI platform for AEO, GEO & SEO. Runs up to 55 technical checks on a public website, measures speed with Lighthouse, re-checks every problem it finds, and gives you a PDF report and a Markdown fix plan for an AI coding agent.",
+    "developerName": "GetXEO",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Write"],
+    "websiteURL": "https://getxeo.ai",
+    "privacyPolicyURL": "https://getxeo.ai/privacy-policy/",
+    "termsOfServiceURL": "https://github.com/lifex-labs/aeo-seo-tech-audit/blob/main/LICENSE",
+    "defaultPrompt": [
+      "Run an AEO and SEO audit on my website",
+      "Audit only my homepage, critical checks only",
+      "Can AI crawlers read my website?"
+    ],
+    "brandColor": "#000000",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/logo.png"
+  }
+}

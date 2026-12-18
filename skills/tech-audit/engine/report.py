@@ -638,7 +638,7 @@ def md_report(b):
         % (b["date"], len(b["pages"]), len(R["want"]), R["spec"], b["overall"]),
         "",
         "## Instructions for the AI coding agent",
-        "This file is written for AI coding agents (Claude Code, Codex, Cursor and similar) working in the repository or CMS of "
+        "This file is written for AI coding agents (Codex, Claude Code, Cursor and similar) working in the repository or CMS of "
         + h
         + ".",
         "",

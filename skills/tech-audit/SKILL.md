@@ -18,13 +18,21 @@ These instructions apply only to the audit. Help with anything else the user ask
 
 ## Asking the user to choose
 
-Use the clickable question tool available in this app (for example `AskUserQuestion` or `ask_user_input`). Cards usually allow 2 to 4 options and add their own free-text choice, so never add an "Other" option. If no such tool exists, ask the same question as a short numbered list and wait for the reply.
+Ask one thing at a time, in this order: sitemaps, pages, checks, confirmation. End your reply after each question and wait for the answer. Never combine questions.
 
-Ask one thing at a time, in this order: sitemaps, pages, checks, confirmation. Each gets its own popup, and you wait for the answer before showing the next. Never combine steps in one popup.
+Ask each question as a short numbered list and accept a number or plain words. If a clickable question tool such as `request_user_input` is available and every choice fits in it, you may use it instead, except for sitemaps.
 
-Except for sitemaps, skip a question the user has already answered. For example, "audit the homepage of example.com, all checks" needs only the sitemap popup.
+Except for sitemaps, skip a question the user has already answered. For example, "audit the homepage of example.com, all checks" needs only the sitemap question.
 
 If nobody is there to answer, such as in a scheduled run, use these defaults and say so in the result: all sitemaps (`GX pick W sitemaps all`), all checks, and every page if the site has 25 or fewer, otherwise a random sample of 25.
+
+## Permissions
+
+By default, ChatGPT runs commands in a sandbox without internet access that can only write to the project folder. The audit needs the internet, the folder `~/getxeo-audit-chatgpt`, and Google Chrome.
+
+- Before the first command, say in one sentence that the audit needs the user's approval to use the internet and save files in that folder.
+- Run `setup.sh` and the `GX discover`, `GX pick`, `GX run` and `GX report` commands outside the sandbox, using the app's normal approval request with a one-sentence reason. Don't try them in the sandbox first. `GX progress` and `GX cards` only read files, so run them normally unless that fails.
+- Only the user or the app's own settings can approve this. If a request is declined, stop and explain what the audit needs. Never look for a way around it.
 
 ## 1. Set up
 
@@ -36,11 +44,11 @@ Run the setup script in this skill's `engine` folder:
 bash "<this skill's folder>/engine/setup.sh"
 ```
 
-It takes a few seconds to a few minutes the first time and does nothing if already done. It copies the engine to `~/getxeo-audit/engine` and installs the pinned packages there. On the user's own computer, say that first. It needs Python 3, Node.js and Google Chrome, and runs on Linux and macOS.
+It takes a few seconds to a few minutes the first time and does nothing if already done. It copies the engine to `~/getxeo-audit-chatgpt/engine` and installs the pinned packages there. On the user's own computer, say that first. It needs Python 3, Node.js and Google Chrome, and runs on Linux and macOS.
 
 It ends with `READY` or `FAILED: <reason>`. On a failure, run it once more. If it fails again, explain the reason in plain words and stop.
 
-In the commands below, `GX` means `bash ~/getxeo-audit/engine/gx`, and `W` is a new folder for this audit: `~/getxeo-audit/runs/<host>-<YYYYMMDD-HHMM>`. Write both out in full in every command, because shell variables may not survive between commands.
+In the commands below, `GX` means `bash ~/getxeo-audit-chatgpt/engine/gx`, and `W` is a new folder for this audit: `~/getxeo-audit-chatgpt/runs/<host>-<YYYYMMDD-HHMM>`. Write both out in full in every command, because shell variables may not survive between commands.
 
 ## 2. Check the site
 
@@ -58,34 +66,28 @@ GX discover <url> W
 
 ### Network access
 
-Exit code 4 says nothing about the website. Claude's cloud workspace often only allows certain addresses. Don't try other ways to reach the site. Tell the user which of these fits:
+Exit code 4 says nothing about the website. It usually means the command ran inside the sandbox. Run it once more outside the sandbox with an approval request. If it still ends with code 4, tell the user which of these fits:
 
-- **Paid individual plan:** open Settings > Capabilities. Check that "Use the internet while making files" is on. Next to "Allowed websites", select Manage, then either allow any website or add the site's domain and its `www` version. Then run the `discover` command again. If it is still blocked, ask them to start a new chat.
-- **Team or Enterprise:** an owner can change the same setting under Organization settings > Capabilities.
-- **Free plan, or if they prefer not to change it:** run the audit in Claude Code on their own computer, where the plugin uses the computer's own connection.
+- **On their own computer:** check the internet connection, and any VPN, proxy or firewall.
+- **In a cloud workspace or a managed company account:** internet access is limited by its settings. Suggest running the audit in Codex, in the ChatGPT desktop app, with a folder on their own computer.
 
-Mention the trade-off: allowing any website lets code in their chats reach any website. Adding only the site's domain is tighter, but it can block fonts, scripts and images from other domains, so the speed results would not be reliable. In that case recommend leaving out area 5.
+Don't try other ways to reach the site.
 
 ## 3. Choose sitemaps (always the first question)
 
 If the site has 2 or more sitemaps, this is always the first question, even if the user already named pages or checks. Show it on its own, straight after the checklist, and wait for the answer before asking anything else.
 
-Every sitemap must be a clickable option in one list. `discover` prints it ready-made in two versions:
+`discover` prints every sitemap as a ready-made numbered list. Copy all of `SITEMAP_LIST` into your reply, then ask "Which sitemaps should I use? Reply with one or more numbers, or all." Never shorten the list, change the numbers, or merge it with other questions.
 
-1. **Form (use this whenever possible).** If an inline HTML tool is available, such as `show_widget` from the Visualizer, load its form (elicitation) guide if it has one, then pass the `SITEMAP_FORM=` HTML exactly as printed. Say "Choose the sitemaps to use", then end your reply. The choice arrives as the user's next message, such as `Sitemap details — Sitemaps: sitemap-blogs.xml, sitemap-core.xml`.
-2. **Popup (only if there is no such tool, for example in a terminal).** Pass the `SITEMAP_POPUP=` questions to the question tool exactly as printed. It splits the list over several questions, because each holds at most 4 options.
-
-Never shorten the list, merge it with other questions, or ask the user to type numbers instead.
-
-Then match the chosen labels to `SITEMAP_NUMBERS` and record the answer:
+Then record the answer. If the user replied with names, use their numbers from the list:
 
 ```bash
 GX pick W sitemaps 2,4
 ```
 
-Use `all` if "All sitemaps" was chosen, with or without others, or if the user skipped it. The command prints `PAGES_AVAILABLE=<n>`. Use that number in the pages popup. `pick` refuses to choose pages (exit code 5) until this is done.
+Use `all` if the user chose all of them or has no preference. The command prints `PAGES_AVAILABLE=<n>`. Use that number in the pages question. `pick` refuses to choose pages (exit code 5) until this is done.
 
-If `discover` says the popup is not needed, there is only one source of pages. Say which one is being used and go on to step 4.
+If `discover` says the question is not needed, there is only one source of pages. Say which one is being used and go on to step 4.
 
 ## 4. Choose pages
 
@@ -98,11 +100,11 @@ Ask "Which pages should I audit?":
 | All N pages (N = `PAGES_AVAILABLE`) | `GX pick W all` |
 | I'll choose the pages | see below |
 
-If 25 pages or fewer are available, leave out the sample option. If the user types a number, use `sample <n>`. If they paste addresses or paths, use `GX pick W urls "<text>"`, and mention any address that was skipped for being on another site.
+If 25 pages or fewer are available, leave out the sample option. A reply with an option number means that option. If the user asks for another number of pages, such as "40 pages", use `sample <n>`. If it could mean either, ask. If they paste addresses or paths, use `GX pick W urls "<text>"`, and mention any address that was skipped for being on another site.
 
 **Sample:** show the numbered list and ask "Audit these pages?" with Yes / Reshuffle / Choose differently. Reshuffle runs the same command again.
 
-**I'll choose the pages:** ask them to paste addresses, or offer a spreadsheet. For the spreadsheet, run `GX pick W xlsx-make` and send `W/select-pages.xlsx` with: "Set Select to Yes for the pages you want, save, and attach the file here." When it comes back, run `GX pick W xlsx-parse <file>`. If no pages were selected, say so and ask again.
+**I'll choose the pages:** ask them to paste addresses, or offer a spreadsheet. For the spreadsheet, run `GX pick W xlsx-make` and link to `W/select-pages.xlsx` with: "Set Select to Yes for the pages you want, save, and tell me when you are done." Then run `GX pick W xlsx-parse <file>`. If no pages were selected, say so and ask again.
 
 `pick` prints `PAGES=<n> ETA_MIN=<lo>-<hi>`.
 
@@ -114,13 +116,13 @@ Show the 6 areas, one line each with the number of checks, from `references/chec
 - 20 critical checks only
 - Choose areas
 
-For "Choose areas", run `GX cards areas` and show the `AREAS_FORM=` HTML the same way as the sitemap form. Without an inline HTML tool, ask two multi-select questions together: "Which content areas?" (1 Crawl & Index, 2 AI & Answer Engines, 3 On-page SEO) and "Which technical areas?" (4 Structured Data, 5 Speed, 6 Links & Security).
+For "Choose areas", run `GX cards areas`, show the numbered `AREAS_LIST` and ask for one or more numbers.
 
 The spec is `all`, `critical`, or area numbers such as `1,3,5`. Without area 5, Lighthouse is skipped and the audit is much faster. Critical checks include speed, so they still run Lighthouse.
 
 ## 6. Confirm
 
-Say "<n> pages · <k> checks · about <lo>-<hi> min", and that larger audits use more of their Claude plan. Ask: Start audit / Change pages / Change checks.
+Say "<n> pages · <k> checks · about <lo>-<hi> min", and that larger audits use more of their ChatGPT usage. Ask: Start audit / Change pages / Change checks.
 
 For more than 100 pages, add that a long audit may be cut off if the chat stops, and offer a 25-page sample instead.
 
@@ -150,12 +152,12 @@ If `pdf_ok` is false, run `GX report W` once more. If there is still no PDF, say
 
 ## 9. Deliver
 
-Send both files named in `report.json`, using this app's way of sharing files. On the user's own computer, give their location. Include:
+Copy both files named in `report.json` into the current project folder if there is one, then link to them with their full paths so the user can open them. Otherwise link to them where they are. Include:
 
 - "Audit complete for <host>", with the score, page count, and passed, warning and failed totals
 - the top 3 issues in plain words
 - anything that could not be tested, such as speed tests that did not finish
-- one line saying the Markdown file can be given to an AI coding agent, such as Claude Code, to make the fixes
+- one line saying the Markdown file can be given to an AI coding agent, such as Codex, to make the fixes
 
 Offer to run the audit again after the fixes.
 

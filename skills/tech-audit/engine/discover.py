@@ -53,11 +53,11 @@ def main(site, wd):
 
     say("[1/6] Checking the website is reachable...")
     r = get(site, timeout=25)
-    if network_blocked(r):
+    if network_blocked(r) or (not ok(r) and no_internet()):
         res["reason"] = "network blocked"
         jsave(wd + "/discovery.json", res)
         say(
-            "NETWORK BLOCKED: this Claude workspace is not allowed to open "
+            "NETWORK BLOCKED: this command has no internet access, so it could not open "
             + host(site)
             + ". The website itself was not tested."
         )
