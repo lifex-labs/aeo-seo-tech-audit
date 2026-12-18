@@ -1,0 +1,9 @@
+{
+  "name": "getxeo-tech-audit",
+  "displayName": "AEO & SEO Tech Audit by GetXEO",
+  "version": "0.1.0",
+  "description": "Runs a technical AEO and SEO audit on any public website, then produces a PDF report and a Markdown fix plan for an AI coding agent.",
+  "author": { "name": "GetXEO" },
+  "repository": "https://github.com/lifex-labs/aeo-seo-tech-audit",
+  "keywords": ["seo", "aeo", "technical-seo", "site-audit", "lighthouse"]
+}
