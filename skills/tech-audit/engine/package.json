@@ -1,6 +1,6 @@
 {
   "name": "getxeo-tech-audit-engine",
-  "version": "1.1.0",
+  "version": "1.1.2",
   "private": true,
   "description": "Lighthouse and PDF printing for the GetXEO AEO & SEO Tech Audit",
   "dependencies": {

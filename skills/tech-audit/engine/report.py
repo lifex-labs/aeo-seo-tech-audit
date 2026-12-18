@@ -330,7 +330,7 @@ def html_report(b):
 
     def bookend(first):
         return (
-            '<section class="pg cover cream">%s<div class="lg">%s</div><div class="mid"><div class="eyebrow"><span>GETXEO REPORT</span><span>AEO &amp; SEO TECH AUDIT</span></div><h1 class="dom">%s</h1><h1 class="l2">AEO &amp; SEO tech audit</h1><div class="desc"><span>GetXEO – Frontier AI platform for AEO, GEO &amp; SEO</span><span>to Rank #1 in ChatGPT, Claude, Gemini, Google</span></div></div>%s%s</section>'
+            '<section class="pg cover cream">%s<div class="lg">%s</div><div class="mid"><div class="eyebrow"><span>GETXEO REPORT</span><span>AEO &amp; SEO TECH AUDIT</span></div><h1 class="dom">%s</h1><h1 class="l2">AEO &amp; SEO tech audit</h1><div class="desc"><span>GetXEO – Frontier AI platform for AEO, GEO &amp; SEO</span></div></div>%s%s</section>'
             % (cover_art(), LG, E(domain(R["origin"])) if first else "End of results", grid, foot())
         )
 
