@@ -605,23 +605,25 @@ def html_report(b):
     return "".join(o)
 
 
+# Plain-language checks, so the fix plan never contains commands to run.
 VERIFY = {
-    "robots": "curl -s {o}/robots.txt",
-    "sitemap": "curl -s {o}/sitemap.xml | head",
-    "sm_robots": "curl -s {o}/robots.txt | grep -i sitemap",
-    "soft404": 'curl -s -o /dev/null -w "%{{http_code}}" {o}/this-page-does-not-exist  # expect 404',
-    "llms": "curl -s {o}/llms.txt | head -20",
-    "ai_bots": "curl -s {o}/robots.txt  # no Disallow: / for the bots above",
-    "https_redir": "curl -sI http://{h}/ | grep -i location",
-    "hsts": "curl -sI {o}/ | grep -i strict-transport",
-    "title": "curl -sL URL | grep -io '<title>.*</title>'",
-    "desc": "curl -sL URL | grep -io '<meta name=.description[^>]*>'",
-    "canonical": "curl -sL URL | grep -io '<link[^>]*canonical[^>]*>'",
-    "indexable": "curl -sIL URL | grep -i x-robots; curl -sL URL | grep -io '<meta name=.robots[^>]*>'",
-    "h1": "curl -sL URL | grep -o '<h1' | wc -l  # expect 1",
-    "raw_content": 'curl -sL URL | sed "s/<[^>]*>//g" | wc -w',
-    "compression": 'curl -sI -H "Accept-Encoding: br,gzip" URL | grep -i content-encoding',
+    "robots": "Open {site}/robots.txt. It should return HTTP 200 as plain text.",
+    "sitemap": "Open {site}/sitemap.xml. It should return HTTP 200 and list your pages.",
+    "sm_robots": "Open {site}/robots.txt. It should have a line that starts with `Sitemap:`.",
+    "soft404": "Request {site}/this-page-does-not-exist. It should return HTTP 404.",
+    "llms": "Open {site}/llms.txt. It should start with a `#` title and contain Markdown links.",
+    "ai_bots": "Open {site}/robots.txt. The bots named above should not have `Disallow: /`.",
+    "https_redir": "Request http://{host}/. It should redirect to https://.",
+    "hsts": "Check the response headers of {site}/. They should include `Strict-Transport-Security`.",
+    "title": "Check the raw HTML of {page}. It should have one non-empty `<title>`.",
+    "desc": 'Check the raw HTML of {page}. It should have a non-empty `<meta name="description">`.',
+    "canonical": 'Check the raw HTML of {page}. `rel="canonical"` should hold its own full URL.',
+    "indexable": "Check {page}. Neither its robots meta tag nor its `X-Robots-Tag` header should say `noindex`.",
+    "h1": "Check the raw HTML of {page}. It should have exactly one `<h1>`.",
+    "raw_content": "Check the raw HTML of {page}, before any JavaScript runs. The main text should be there.",
+    "compression": "Request {page} with compression accepted. The `Content-Encoding` header should be br, gzip or zstd.",
 }
+VERIFY_SPEED = "Run Lighthouse for mobile on {page}, for example in Chrome DevTools, and compare this value."
 
 
 def md_report(b):
@@ -682,29 +684,13 @@ def md_report(b):
             )
         if len(x["urls"]) > 25:
             L.append("  - ...and %d more pages with the same issue" % (len(x["urls"]) - 25))
-        v = VERIFY.get(c["id"]) or (
-            "npx lighthouse URL --only-categories=performance,seo --form-factor=mobile"
-            if c["id"] in C.PERF
-            else None
-        )
-        v = (
-            v.replace("{o}", o_)
-            .replace("{h}", h)
-            .replace("{{", "{")
-            .replace("}}", "}")
-            .replace("URL", x["urls"][0][0] if not site else o_ + "/")
-            if v
-            else None
-        )
-        L += [
-            "- **Verify:** "
-            + (
-                BT + v + BT
-                if v
-                else "Re-check the affected URLs, or run the GetXEO AEO & SEO Tech Audit again."
-            ),
-            "",
-        ]
+        verify = VERIFY.get(c["id"]) or (VERIFY_SPEED if c["id"] in C.PERF else None)
+        if verify:
+            page = o_ + "/" if site else x["urls"][0][0]
+            verify = verify.replace("{site}", o_).replace("{host}", h).replace("{page}", page)
+        else:
+            verify = "Re-check the affected URLs, or run the GetXEO AEO & SEO Tech Audit again."
+        L += ["- **Verify:** " + verify, ""]
     L += ["## Pages audited", "", "| # | URL | Score | Fails | Warnings |", "|---|---|---|---|---|"]
     for i, (p, s) in enumerate(zip(b["pages"], b["ps"]), 1):
         it = [v["s"] for k, v in p["checks"].items() if not k.startswith("_")]
