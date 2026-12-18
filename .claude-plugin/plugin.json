@@ -1,13 +1,13 @@
 {
   "name": "getxeo-audit",
-  "displayName": "AEO & SEO Tech Audit by GetXEO",
-  "version": "1.3.0",
+  "displayName": "AEO & SEO Tech Audit from GetXEO",
+  "version": "1.3.1",
   "description": "Runs a technical AEO and SEO audit on any public website with up to 55 checks and Lighthouse speed tests, then produces a PDF report and a Markdown fix plan for an AI coding agent.",
   "author": {
     "name": "GetXEO",
     "url": "https://getxeo.ai"
   },
-  "repository": "https://github.com/lifex-labs/aeo-seo-tech-audit",
+  "repository": "https://github.com/lifex-labs/getxeo-audit-claude",
   "keywords": [
     "seo",
     "aeo",
@@ -17,8 +17,8 @@
   ],
   "icon": "./.claude-plugin/icon.png",
   "homepage": "https://getxeo.ai",
-  "documentationUrl": "https://github.com/lifex-labs/aeo-seo-tech-audit#readme",
-  "supportUrl": "https://github.com/lifex-labs/aeo-seo-tech-audit/issues",
+  "documentationUrl": "https://github.com/lifex-labs/getxeo-audit-claude#readme",
+  "supportUrl": "https://github.com/lifex-labs/getxeo-audit-claude/issues",
   "privacyPolicyUrl": "https://getxeo.ai/privacy-policy/",
-  "termsOfServiceUrl": "https://github.com/lifex-labs/aeo-seo-tech-audit/blob/claude/LICENSE"
+  "termsOfServiceUrl": "https://github.com/lifex-labs/getxeo-audit-claude/blob/main/LICENSE"
 }

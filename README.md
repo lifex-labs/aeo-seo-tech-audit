@@ -1,4 +1,4 @@
-# AEO & SEO Tech Audit by GetXEO
+# AEO & SEO Tech Audit from GetXEO
 
 **GetXEO - Frontier AI platform for AEO, GEO & SEO.**
 
@@ -7,13 +7,13 @@ A Claude plugin that runs a technical AEO (answer engine optimization) and SEO a
 ## Install in Claude
 
 1. Open **Plugins** and choose **Add > Add marketplace**.
-2. Enter `lifex-labs/aeo-seo-tech-audit`.
-3. Add **AEO & SEO Tech Audit by GetXEO**, then start a new chat.
+2. Enter `lifex-labs/getxeo-audit-claude`.
+3. Add **AEO & SEO Tech Audit from GetXEO**, then start a new chat.
 
 In Claude Code, run these two commands instead:
 
 ```
-/plugin marketplace add lifex-labs/aeo-seo-tech-audit
+/plugin marketplace add lifex-labs/getxeo-audit-claude
 /plugin install getxeo-audit@getxeo
 ```
 
@@ -67,7 +67,7 @@ Speed results are Lighthouse lab results on simulated mobile. They can vary betw
 
 ## Support and security
 
-This is a free tool without guaranteed support. Report bugs and security concerns through [GitHub Issues](https://github.com/lifex-labs/aeo-seo-tech-audit/issues). Please do not post private data or the details of a security problem in a public issue. Say that you have found one, and we will arrange a private way to share it.
+This is a free tool without guaranteed support. Report bugs and security concerns through [GitHub Issues](https://github.com/lifex-labs/getxeo-audit-claude/issues). Please do not post private data or the details of a security problem in a public issue. Say that you have found one, and we will arrange a private way to share it.
 
 ## Privacy
 
