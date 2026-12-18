@@ -2,6 +2,7 @@ import sys, os, re, time, json, signal, threading, subprocess, random, hashlib
 from concurrent.futures import ThreadPoolExecutor
 from common import *
 import checks as C
+from speed import lighthouse
 
 LK = threading.Lock()
 
@@ -59,7 +60,7 @@ class Run:
             st(50, "waiting for Lighthouse")
             with s.lhsem:
                 st(60, "Lighthouse")
-                m = C.lighthouse(u, s.wd, "%s-%d" % (s.rid, i))
+                m = lighthouse(u, s.wd, "%s-%d" % (s.rid, i))
             o.update(C.perf_checks(m, s.want))
             o["_lh"] = m
         res = {"url": u, "meta": meta, "checks": o, "secs": round(time.time() - t0)}
@@ -90,7 +91,7 @@ class Run:
         if pf and "error" not in res["checks"].get("_lh", {"error": 1}):
             s.stage(i, 95, "QC Lighthouse re-run")
             with s.lhsem:
-                m = C.lighthouse(res["url"], s.wd, "%s-q%d" % (s.rid, i))
+                m = lighthouse(res["url"], s.wd, "%s-q%d" % (s.rid, i))
             if "error" not in m and m["perf"] > res["checks"]["_lh"]["perf"]:
                 o2 = C.perf_checks(m, s.want)
                 res["checks"]["_lh"] = m

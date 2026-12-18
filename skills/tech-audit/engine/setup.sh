@@ -63,6 +63,6 @@ if ! self_test; then
   self_test || fail "Chrome could not create a test PDF."
 fi
 rm -f selftest.html selftest.pdf
-"$PY" -c "import cards, checks, pick, report, run, discover" || fail "the engine scripts could not be loaded"
+"$PY" -c "import cards, checks, speed, pick, report, run, discover" || fail "the engine scripts could not be loaded"
 date > .ready
 log "READY in $E (Chrome: $CHROME)"
