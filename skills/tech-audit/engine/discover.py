@@ -182,7 +182,10 @@ def main(site, wd):
             }
         )
     res.update(
-        sitemaps=leaves, indexes=idx, auditable=True, total=len({key(u) for l in leaves for u in l["urls"]})
+        sitemaps=leaves,
+        indexes=idx,
+        auditable=True,
+        total=len({page_id(u) for l in leaves for u in l["urls"]}),
     )
     for i, l in enumerate(leaves, 1):
         say("      %d. %s - %d URLs" % (i, l["url"], l["count"]))

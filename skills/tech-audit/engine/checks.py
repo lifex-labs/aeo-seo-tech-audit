@@ -337,7 +337,7 @@ def page_checks(url, d, want, html_cache=None, qc=False, stage=lambda p, s: None
             o["canonical"] = R("fail", "No rel=canonical")
         elif len(set(cs)) > 1:
             o["canonical"] = R("fail", "Multiple canonicals: " + ", ".join(cs))
-        elif key(urljoin(final, cs[0])) == key(final):
+        elif page_id(urljoin(final, cs[0])) == page_id(final):
             o["canonical"] = R(
                 "pass" if cs[0].startswith("http") else "warn",
                 cs[0] + ("" if cs[0].startswith("http") else " (relative URL)"),
@@ -350,12 +350,14 @@ def page_checks(url, d, want, html_cache=None, qc=False, stage=lambda p, s: None
                 else R("warn", "Canonicalised to another URL: " + cs[0])
             )
     if "in_sitemap" in W:
-        ks = d.get("_smkeys") or {
-            key(u) for sm in d["sitemaps"] if not sm.get("fallback") for u in sm["urls"]
+        ks = d.get("_listed_pages") or {
+            page_id(u) for sm in d["sitemaps"] if not sm.get("fallback") for u in sm["urls"]
         }
-        d["_smkeys"] = ks
+        d["_listed_pages"] = ks
         o["in_sitemap"] = (
-            R("pass", "listed") if key(url) in ks or key(final) in ks else R("warn", "Not in any XML sitemap")
+            R("pass", "listed")
+            if page_id(url) in ks or page_id(final) in ks
+            else R("warn", "Not in any XML sitemap")
         )
     hl = s.find_all("link", hreflang=True)
     if "hreflang" in W:
@@ -363,7 +365,7 @@ def page_checks(url, d, want, html_cache=None, qc=False, stage=lambda p, s: None
             o["hreflang"] = R("na", "not used")
         else:
             rel = [l.get("href", "") for l in hl if not l.get("href", "").startswith("http")]
-            selfref = any(key(urljoin(final, l.get("href", ""))) == key(final) for l in hl)
+            selfref = any(page_id(urljoin(final, l.get("href", ""))) == page_id(final) for l in hl)
             o["hreflang"] = (
                 R("pass", "%d alternates" % len(hl))
                 if not rel and selfref

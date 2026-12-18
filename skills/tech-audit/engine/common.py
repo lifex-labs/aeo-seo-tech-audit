@@ -81,7 +81,7 @@ def norm(u):
     return u + "/" if not urlparse(u).path else u
 
 
-def key(u):
+def page_id(u):
     return norm(u).split("://", 1)[-1].removeprefix("www.").rstrip("/").lower()
 
 

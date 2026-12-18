@@ -13,7 +13,7 @@ def pool(wd, sel="all"):
     seen = set()
     out = []
     for u in us:
-        k = key(u)
+        k = page_id(u)
         if k not in seen:
             seen.add(k)
             out.append(u)
