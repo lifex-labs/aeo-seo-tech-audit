@@ -66,6 +66,7 @@ mixed|5|No mixed content|0|p|No http:// scripts, styles, frames or images on HTT
 compression|5|Compression on|0|p|HTML sent with gzip/br/zstd|Enable Brotli or gzip compression on the server/CDN.
 broken|5|No broken internal links|1|p|Internal links (up to 50) return < 400|Fix or remove links that return 404/410/5xx.
 internal|5|Internal links|0|p|3+ internal links on the page|Link to related pages with descriptive anchor text."""
+GOOD, FAIR, BAD = "pass", "warn", "fail"
 CHECKS = [
     dict(zip(["id", "sec", "name", "crit", "scope", "rule", "fix"], l.split("|"))) for l in _C.splitlines()
 ]
@@ -268,9 +269,9 @@ def page_checks(url, d, want, html_cache=None, qc=False, stage=lambda p, s: None
     blocked = [a for a in (BOT_NAME, "*") if not robots_ok(rb, a, url)]
     if blocked:
         # respect robots.txt: report the block, but do not open the page
-        for i in W:
-            if BYID[i]["scope"] == "p" and i != "title_unique":
-                o[i] = R("na", "not opened: robots.txt disallows it")
+        for check in W:
+            if BYID[check]["scope"] == "p" and check != "title_unique":
+                o[check] = R("na", "not opened: robots.txt disallows it")
         if "robots_ok" in W:
             o["robots_ok"] = R("fail", "Disallowed for " + ", ".join(blocked) + " (page not opened)")
         return o, None
@@ -296,9 +297,9 @@ def page_checks(url, d, want, html_cache=None, qc=False, stage=lambda p, s: None
     path = urlparse(url).path
     listing = len([x for x in path.split("/") if x]) <= 1
 
-    def put(i, *a):
-        if i in W:
-            o[i] = R(*a)
+    def put(check, *a):
+        if check in W:
+            o[check] = R(*a)
 
     put("status", *(("pass", "HTTP 200") if r.status_code == 200 else ("fail", "HTTP %d" % r.status_code)))
     h = len(r.history)
@@ -339,7 +340,7 @@ def page_checks(url, d, want, html_cache=None, qc=False, stage=lambda p, s: None
             o["canonical"] = R("fail", "Multiple canonicals: " + ", ".join(cs))
         elif page_id(urljoin(final, cs[0])) == page_id(final):
             o["canonical"] = R(
-                "pass" if cs[0].startswith("http") else "warn",
+                GOOD if cs[0].startswith("http") else FAIR,
                 cs[0] + ("" if cs[0].startswith("http") else " (relative URL)"),
             )
         else:
@@ -464,7 +465,7 @@ def page_checks(url, d, want, html_cache=None, qc=False, stage=lambda p, s: None
             else:
                 age = (datetime.date.today() - datetime.date(*map(int, m.groups()))).days
                 o["fresh"] = R(
-                    "pass" if age <= 365 else "warn", "last dated %s (%d days ago)" % (m.group(0), age)
+                    GOOD if age <= 365 else FAIR, "last dated %s (%d days ago)" % (m.group(0), age)
                 )
     t = s.title.get_text(strip=True) if s.title else ""
     o["_title"] = t
@@ -667,20 +668,19 @@ def perf_checks(m, want):
             o[i] = R("na", "Lighthouse could not complete: " + m["error"][:150])
         return o
 
-    def g(i, v, p, w, txt, hi=True):
-        if i in W:
-            o[i] = R(
-                "pass" if (v >= p if hi else v <= p) else "warn" if (v >= w if hi else v <= w) else "fail",
-                txt,
-            )
+    def grade(check, value, good, fair, text, higher_is_better=True):
+        if check not in W:
+            return
+        reached = (lambda limit: value >= limit) if higher_is_better else (lambda limit: value <= limit)
+        o[check] = R(GOOD if reached(good) else FAIR if reached(fair) else BAD, text)
 
     tip = ("; fix first: " + "; ".join(m["opps"][:2])) if m.get("opps") else ""
-    g("perf", m["perf"], 90, 50, "%d/100 mobile%s" % (m["perf"], tip))
-    g("lcp", m["lcp"], 2500, 4000, "%.1f s" % (m["lcp"] / 1000), False)
-    g("cls", m["cls"], 0.1, 0.25, "%.3f" % m["cls"], False)
-    g("tbt", m["tbt"], 200, 600, "%d ms" % m["tbt"], False)
-    g("weight", m["weight"], 3e6, 5e6, "%.1f MB" % (m["weight"] / 1e6), False)
-    g("a11y", m["a11y"], 90, 70, "%d/100" % m["a11y"])
-    g("bp", m["bp"], 90, 70, "%d/100" % m["bp"])
-    g("lh_seo", m["seo"], 90, 70, "%d/100" % m["seo"])
+    grade("perf", m["perf"], 90, 50, "%d/100 mobile%s" % (m["perf"], tip))
+    grade("lcp", m["lcp"], 2500, 4000, "%.1f s" % (m["lcp"] / 1000), False)
+    grade("cls", m["cls"], 0.1, 0.25, "%.3f" % m["cls"], False)
+    grade("tbt", m["tbt"], 200, 600, "%d ms" % m["tbt"], False)
+    grade("weight", m["weight"], 3e6, 5e6, "%.1f MB" % (m["weight"] / 1e6), False)
+    grade("a11y", m["a11y"], 90, 70, "%d/100" % m["a11y"])
+    grade("bp", m["bp"], 90, 70, "%d/100" % m["bp"])
+    grade("lh_seo", m["seo"], 90, 70, "%d/100" % m["seo"])
     return o
