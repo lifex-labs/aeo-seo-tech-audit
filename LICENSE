@@ -35,9 +35,9 @@ Technologies India Private Limited.
 
 5. Third-party components
    Components from others keep their own licences, and this licence does not
-   restrict your rights under them. These include the Inter, Lora and Poppins
-   fonts (SIL Open Font License 1.1, see skills/tech-audit/engine/fonts) and
-   packages downloaded during setup, such as Lighthouse.
+   restrict your rights under them. These include the packages downloaded during
+   setup, such as Lighthouse and the Inter, Lora and Poppins fonts (SIL Open Font
+   License 1.1).
 
 6. Ending
    This licence ends automatically if you break its terms. You must then stop

@@ -33,7 +33,7 @@ Claude checks that the site can be audited, then lets you choose the pages and c
 ## What it runs, downloads and sends
 
 - **Runs:** the Python, Node.js and shell scripts in `skills/tech-audit/engine`, plus headless Chrome. It copies the scripts to `~/getxeo-audit/engine` and saves audits in `~/getxeo-audit/runs`. It never uses sudo.
-- **Downloads on first use:** Lighthouse and its dependencies from npm, at the versions pinned in `package-lock.json`. If they are missing, it also downloads four Python libraries from PyPI.
+- **Downloads on first use:** Lighthouse, the report fonts and their dependencies from npm, at the versions pinned in `package-lock.json`. If they are missing, it also downloads four Python libraries from PyPI.
 - **Connects to:** the website being audited, including any third-party resources its pages load in Chrome. It identifies itself as `GetXEOTechAuditBot` in its own page requests. It respects robots.txt and does not bypass logins, firewalls or bot protection.
 - **Sends to GetXEO:** nothing. There is no tracking, account or API key. The audit results stay where the audit ran and in your Claude conversation.
 
@@ -68,4 +68,4 @@ The plugin sends no data to GetXEO. What you type and the audit results are hand
 
 Free for anyone to use, including commercially, and you can share the reports freely. The plugin itself may not be modified or redistributed. LIFEX Technologies India Private Limited owns it and reserves all other rights. See [LICENSE](LICENSE).
 
-The report fonts (Inter, Lora and Poppins) are included under the SIL Open Font License. Their licence files are in `skills/tech-audit/engine/fonts`.
+The report fonts (Inter, Lora and Poppins) are downloaded during setup under the SIL Open Font License.

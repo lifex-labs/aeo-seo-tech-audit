@@ -35,9 +35,11 @@ if ! python3 -c "import requests, bs4, lxml, openpyxl" 2>/dev/null; then
   "$PY" -m pip install -q --disable-pip-version-check -r requirements.txt || fail "could not install the Python libraries"
 fi
 
-if [ ! -x node_modules/.bin/lighthouse ]; then
-  log "installing Lighthouse"
-  npm ci --silent --no-audit --no-fund --ignore-scripts || fail "could not install Lighthouse"
+# Reinstall when the pinned list changes, so an update also gets new packages.
+if ! cmp -s package-lock.json node_modules/.installed-lock.json; then
+  log "installing Lighthouse and the report fonts"
+  npm ci --silent --no-audit --no-fund --ignore-scripts || fail "could not install Lighthouse and the report fonts"
+  cp package-lock.json node_modules/.installed-lock.json
 fi
 
 find_chrome() { "$PY" -c "from common import chrome; print(chrome() or '')"; }
