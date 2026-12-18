@@ -243,7 +243,7 @@ def site_checks(d, want):
         r = get("http://" + host(o) + "/", timeout=20, tries=1)
         out["https_redir"] = (
             R("na", "could not be tested: this workspace only allows https:// connections")
-            if not ok(r) and plain_http_unavailable()
+            if not ok(r) and not direct_connection_works(o)
             else (
                 R("warn", "http:// does not respond, so typed or old http links fail instead of redirecting")
                 if not ok(r)

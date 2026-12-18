@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Prepares the GetXEO Tech Audit engine. Safe to run again.
-# Usage: bash setup.sh
+# Usage: bash setup.sh [folder]
 # It copies the engine to ~/getxeo-audit/engine (plugin folders can be read-only)
 # and installs the pinned packages there. It never uses sudo.
 set -u
 SRC="$(cd "$(dirname "$0")" && pwd)"
-HOME_DIR="${GETXEO_AUDIT_HOME:-$HOME/getxeo-audit}"
-E="$HOME_DIR/engine"
+base=~/getxeo-audit
+[ -n "${1:-}" ] && base="$1"
+E="$base/engine"
 log() { echo "[setup] $*"; }
 fail() { echo "FAILED: $*"; exit 1; }
 
@@ -16,10 +17,10 @@ if [ -f "$E/.ready" ] && cmp -s "$SRC/VERSION" "$E/VERSION"; then
 fi
 
 command -v python3 >/dev/null || fail "Python 3 is not installed."
-command -v node >/dev/null || fail "Node.js 18.20 or newer is not installed. Get it from https://nodejs.org"
-command -v npm >/dev/null || fail "npm is not installed. It comes with Node.js from https://nodejs.org"
+command -v node >/dev/null || fail "Node.js 18.20 or newer is not installed. Download it from the Node.js website."
+command -v npm >/dev/null || fail "npm is not installed. It comes with Node.js."
 
-mkdir -p "$E" "$HOME_DIR/runs"
+mkdir -p "$E" "$base/runs"
 rm -f "$E/.ready"
 if [ "$SRC" != "$E" ]; then
   cp -R "$SRC/." "$E/" || fail "could not copy the engine to $E"
@@ -44,7 +45,7 @@ fi
 
 find_chrome() { "$PY" -c "from common import chrome; print(chrome() or '')"; }
 CHROME="$(find_chrome)"
-[ -n "$CHROME" ] || fail "Google Chrome is not installed. Get it from https://www.google.com/chrome, then try again."
+[ -n "$CHROME" ] || fail "Google Chrome is not installed. Install it, then try again."
 
 log "testing Chrome"
 self_test() {

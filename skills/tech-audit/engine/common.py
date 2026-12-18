@@ -1,6 +1,6 @@
 import json, os, re, sys, time, threading, glob, shutil, signal, subprocess
 from urllib.parse import urljoin, urlparse, urldefrag
-from urllib.request import getproxies
+import socket
 import requests
 
 requests.packages.urllib3.disable_warnings()
@@ -45,10 +45,14 @@ def network_blocked(r):
     return isinstance(r, requests.exceptions.ProxyError)
 
 
-def plain_http_unavailable():
-    # only HTTPS is proxied in some cloud workspaces, so an http:// request can never leave
-    proxies = getproxies()
-    return "https" in proxies and "http" not in proxies
+def direct_connection_works(site):
+    # False where every visit must go through an HTTPS-only gateway, as in some cloud workspaces.
+    # An http:// address can't be tested there.
+    try:
+        socket.create_connection((host(site), 443), timeout=5).close()
+        return True
+    except OSError:
+        return False
 
 
 def jload(p, d=None):
@@ -158,7 +162,7 @@ def robots_ok(rb, agent, url):
 def chrome():
     mac = ".app/Contents/MacOS/"
     found = []
-    for root in ("/opt/pw-browsers", os.path.expanduser("~/.cache/ms-playwright")):
+    for root in ("/opt/pw-browsers",):
         for name in ("chrome", "Google Chrome for Testing"):
             found += sorted(glob.glob(root + "/**/" + name, recursive=True))
     names = [

@@ -27,7 +27,7 @@ class Run:
         s.save()
         # resume: keep finished pages only if this folder holds the same pages and checks
         k = hashlib.sha256(json.dumps([s.urls, s.want]).encode()).hexdigest()
-        f = wd + "/run.key"
+        f = wd + "/resume-check.txt"
         s.resume = os.path.exists(f) and open(f).read() == k
         open(f, "w").write(k)
 
