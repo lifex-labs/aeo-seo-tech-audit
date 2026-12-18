@@ -1,0 +1,55 @@
+GetXEO Free Use License
+Version 1.0
+
+Copyright (c) 2026 LIFEX Technologies India Private Limited. All rights reserved.
+
+"Software" means the AEO & SEO Tech Audit by GetXEO plugin, including its
+instructions, scripts, report design and documentation. "Owner" means LIFEX
+Technologies India Private Limited.
+
+1. What you may do
+   Anyone may, free of charge and for personal or commercial purposes:
+   a. install, copy as needed to run, and use the unmodified Software; and
+   b. keep, use, share and publish the reports and fix plans it produces,
+      including for clients.
+
+2. What you may not do
+   Without the Owner's prior written permission, you may not:
+   a. modify, adapt or translate the Software, or create works based on it;
+   b. redistribute, republish, sell, rent or sublicense the Software, or offer
+      it as part of another product or as a hosted service; or
+   c. remove or change its copyright, licence or brand notices, or use the
+      GetXEO name or logo except as they appear in unmodified reports.
+   Changes the Software makes to its own files while installing or running are
+   allowed.
+
+3. Platforms
+   Anthropic may host, scan, review, display and distribute the unmodified
+   Software to users through its products and directories. Nothing here limits
+   rights that GitHub's Terms of Service give to GitHub or its users.
+
+4. Ownership
+   The Software is licensed, not sold. The Owner keeps all rights, title and
+   interest in it, including all intellectual property rights. All rights not
+   expressly granted are reserved.
+
+5. Third-party components
+   Components from others keep their own licences, and this licence does not
+   restrict your rights under them. These include the Inter, Lora and Poppins
+   fonts (SIL Open Font License 1.1, see skills/tech-audit/engine/fonts) and
+   packages downloaded during setup, such as Lighthouse.
+
+6. Ending
+   This licence ends automatically if you break its terms. You must then stop
+   using the Software and delete your copies. You may keep reports already made.
+
+7. No warranty
+   The Software is provided "as is", without warranty of any kind, express or
+   implied. Its results are guidance and do not promise any search ranking or AI
+   citation. To the extent the law allows, the Owner is not liable for any claim,
+   damage or loss arising from the Software or its use.
+
+8. Law
+   Indian law governs this licence, and the courts in Bangalore, Karnataka have
+   exclusive jurisdiction. Nothing here limits rights that the law does not allow
+   to be limited.

@@ -47,6 +47,23 @@ To remove everything it saved, delete the `~/getxeo-audit` folder.
 
 Speed results are Lighthouse lab results on simulated mobile. They can vary between runs and differ from Google's field data. The report is guidance and does not promise any ranking or AI citation.
 
-## Third-party licences
+## Troubleshooting
+
+- **"This workspace can't open the site":** allow the site under Settings > Capabilities > Allowed websites, then ask again.
+- **"I can't audit this site":** the site blocks automated visits or crawlers, or it only shows its content after JavaScript runs. Claude tells you which. The plugin does not work around blocks.
+- **Setup failed:** ask Claude to run the setup again. On your own computer, check that Python 3, Node.js 18.20 or newer, and Chrome are installed.
+- **The audit stopped partway:** ask Claude to resume it. Finished pages are kept.
+
+## Support and security
+
+This is a free tool without guaranteed support. Report bugs and security concerns through [GitHub Issues](https://github.com/lifex-labs/aeo-seo-tech-audit/issues). Please do not post private data or the details of a security problem in a public issue. Say that you have found one, and we will arrange a private way to share it.
+
+## Privacy
+
+The plugin sends no data to GetXEO. What you type and the audit results are handled by Claude under your agreement with Anthropic. The [GetXEO privacy policy](https://getxeo.ai/privacy-policy/) covers GetXEO's own website and services.
+
+## Licence
+
+Free for anyone to use, including commercially, and you can share the reports freely. The plugin itself may not be modified or redistributed. LIFEX Technologies India Private Limited owns it and reserves all other rights. See [LICENSE](LICENSE).
 
 The report fonts (Inter, Lora and Poppins) are included under the SIL Open Font License. Their licence files are in `skills/tech-audit/engine/fonts`.
