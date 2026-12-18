@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Runs one engine script with the Python that setup.sh prepared.
+# Usage: bash gx <discover|pick|run|progress|report> [arguments]
+E="$(cd "$(dirname "$0")" && pwd)"
+PY=python3
+[ -x "$E/venv/bin/python" ] && PY="$E/venv/bin/python"
+case "${1:-}" in
+  discover|pick|run|progress|report) script="$1"; shift ;;
+  *) echo "Usage: gx <discover|pick|run|progress|report> [arguments]"; exit 64 ;;
+esac
+exec "$PY" "$E/$script.py" "$@"
