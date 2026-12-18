@@ -1,10 +1,11 @@
 import json, os, re, sys, time, threading, glob, shutil, signal, subprocess
 from urllib.parse import urljoin, urlparse, urldefrag
+from urllib.request import getproxies
 import requests
 
 requests.packages.urllib3.disable_warnings()
 ENGINE = os.path.dirname(os.path.abspath(__file__))
-TOKEN = "GetXEOTechAuditBot"
+BOT_NAME = "GetXEOTechAuditBot"
 UA = "Mozilla/5.0 (compatible; GetXEOTechAuditBot/1.0)"
 _tl = threading.local()
 
@@ -46,8 +47,8 @@ def network_blocked(r):
 
 def plain_http_unavailable():
     # only HTTPS is proxied in some cloud workspaces, so an http:// request can never leave
-    e = lambda k: os.environ.get(k) or os.environ.get(k.lower())
-    return bool(e("HTTPS_PROXY") and not e("HTTP_PROXY"))
+    proxies = getproxies()
+    return "https" in proxies and "http" not in proxies
 
 
 def jload(p, d=None):
@@ -157,11 +158,7 @@ def robots_ok(rb, agent, url):
 def chrome():
     mac = ".app/Contents/MacOS/"
     found = []
-    for root in (
-        ENGINE + "/chrome",
-        os.environ.get("PLAYWRIGHT_BROWSERS_PATH") or "/opt/pw-browsers",
-        os.path.expanduser("~/.cache/ms-playwright"),
-    ):
+    for root in ("/opt/pw-browsers", os.path.expanduser("~/.cache/ms-playwright")):
         for name in ("chrome", "Google Chrome for Testing"):
             found += sorted(glob.glob(root + "/**/" + name, recursive=True))
     names = [
@@ -172,7 +169,7 @@ def chrome():
         "/Applications/Google Chrome" + mac + "Google Chrome",
         "/Applications/Chromium" + mac + "Chromium",
     ]
-    for c in [os.environ.get("CHROME_PATH"), *names, *found]:
+    for c in [*names, *found]:
         if c and (shutil.which(c) or (os.path.isfile(c) and os.access(c, os.X_OK))):
             return shutil.which(c) or c
 
@@ -182,22 +179,22 @@ def chrome_flags():
     # Chrome refuses to start its sandbox as root, and setup.sh records containers where it cannot start at all
     if (hasattr(os, "geteuid") and os.geteuid() == 0) or os.path.exists(ENGINE + "/.no-chrome-sandbox"):
         f.append("--no-sandbox")
-    px = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
-    if px:
-        f.append("--proxy-server=" + px)
     return f
 
 
 CFLAGS = chrome_flags()
 
 
+def print_command(mode, *args, mark="pdf"):
+    """Command that makes headless Chrome print a PDF ("pdf") or return a page's HTML ("dom")."""
+    options = {"chrome": chrome(), "flags": CFLAGS + ["--getxeo-run=" + mark]}
+    return ["node", ENGINE + "/pdf.mjs", json.dumps(options), mode, *args]
+
+
 def render_dom(url, mark="dom", timeout=75):
     try:
         return subprocess.run(
-            ["node", ENGINE + "/pdf.mjs", "--dom", url],
-            env=dict(
-                os.environ, CHROME_PATH=chrome() or "", GX_MARK=mark, GX_CHROME_FLAGS=json.dumps(CFLAGS)
-            ),
+            print_command("dom", url, mark=mark),
             capture_output=True,
             text=True,
             timeout=timeout,

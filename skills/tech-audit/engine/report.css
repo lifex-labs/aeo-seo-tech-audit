@@ -1,0 +1,6 @@
+/* Fonts for the PDF report. Their licences are in the fonts folder. */
+@font-face { font-family: "Lora"; src: url("fonts/Lora-Var.ttf"); font-weight: 100 900; }
+@font-face { font-family: "Inter"; src: url("fonts/Inter-Var.ttf"); font-weight: 100 900; }
+@font-face { font-family: "Poppins"; src: url("fonts/Poppins-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Poppins"; src: url("fonts/Poppins-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "Poppins"; src: url("fonts/Poppins-SemiBold.ttf"); font-weight: 600; }

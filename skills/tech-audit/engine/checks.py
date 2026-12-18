@@ -265,7 +265,7 @@ def page_checks(url, d, want, html_cache=None, qc=False, stage=lambda p, s: None
     W = set(want)
     o = {}
     rb = robots_parse((d.get("robots") or {}).get("text", ""))
-    blocked = [a for a in (TOKEN, "*") if not robots_ok(rb, a, url)]
+    blocked = [a for a in (BOT_NAME, "*") if not robots_ok(rb, a, url)]
     if blocked:
         # respect robots.txt: report the block, but do not open the page
         for i in W:
@@ -645,14 +645,14 @@ def page_checks(url, d, want, html_cache=None, qc=False, stage=lambda p, s: None
     if "broken" in W:
         stage(45, "checking links")
         bad = []
-        for u in [x for x in il if robots_ok(rb, TOKEN, x)][:50]:
+        for u in [x for x in il if robots_ok(rb, BOT_NAME, x)][:50]:
             st = link_status(u, qc)
             if st == 0 or st == 404 or st == 410 or st >= 500:
                 bad.append("%s (%s)" % (u, st or "error"))
         o["broken"] = (
             R("fail", "%d broken: " % len(bad) + "; ".join(bad[:5]))
             if bad
-            else R("pass", "%d links OK" % min(50, len([x for x in il if robots_ok(rb, TOKEN, x)])))
+            else R("pass", "%d links OK" % min(50, len([x for x in il if robots_ok(rb, BOT_NAME, x)])))
         )
     return o, {"final": final, "kind": kind, "code": r.status_code}
 
@@ -672,9 +672,9 @@ def lighthouse(url, wd, mark, timeout=200, tries=2, log=None):
             "--max-wait-for-load=45000",
             "--chrome-flags=" + " ".join(CFLAGS + ["--getxeo-run=" + mark]),
         ]
+        os.environ["CHROME_PATH"] = chrome() or ""  # tells Lighthouse which Chrome to start
         p = subprocess.Popen(
             cmd,
-            env=dict(os.environ, CHROME_PATH=chrome() or ""),
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
             text=True,

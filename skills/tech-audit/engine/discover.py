@@ -77,7 +77,7 @@ def main(site, wd):
     ):
         stop(
             "The site's firewall or bot protection blocks automated visits (HTTP %d). This bot never bypasses protections. The site owner can allow the user agent %s and try again."
-            % (r.status_code, TOKEN)
+            % (r.status_code, BOT_NAME)
         )
     if r.status_code >= 400:
         stop("The homepage returns an error (HTTP %d)." % r.status_code)
@@ -97,11 +97,11 @@ def main(site, wd):
         )
     res["robots"] = rb
     P = robots_parse(rb["text"])
-    for a in (TOKEN, "*"):
+    for a in (BOT_NAME, "*"):
         if not robots_ok(P, a, o + "/"):
             stop(
                 "robots.txt blocks %s from the homepage. This bot respects robots.txt, so it cannot audit this site."
-                % ("all generic crawlers (User-agent: *)" if a == "*" else TOKEN)
+                % ("all generic crawlers (User-agent: *)" if a == "*" else BOT_NAME)
             )
     say(
         "      %s"

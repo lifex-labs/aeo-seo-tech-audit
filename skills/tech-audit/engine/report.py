@@ -1,6 +1,7 @@
 import sys, os, html, time, datetime, glob, subprocess, re
 from common import *
 import checks as C
+from branding import LOGO_SVG
 
 E = html.escape
 BT = chr(96)
@@ -58,37 +59,6 @@ def build(wd):
         date=datetime.date.today().strftime("%d %b %Y"),
         host=host(R["origin"]),
     )
-
-
-def fonts():
-    css = ""
-    for fam, pat in (("Lora", "Lora*.ttf"), ("Inter", "Inter*.ttf"), ("Poppins", "Poppins-*.ttf")):
-        for f in sorted(glob.glob(ENGINE + "/fonts/" + pat)):
-            m = re.search(r"-(Regular|Medium|SemiBold|Bold|Light)\.ttf", f)
-            w = {"Light": 300, "Regular": 400, "Medium": 500, "SemiBold": 600, "Bold": 700}.get(
-                m.group(1) if m else "", "100 900"
-            )
-            css += "@font-face{font-family:'%s';src:url('file://%s');font-weight:%s}" % (fam, f, w)
-    return css
-
-
-def logo():
-    f = ENGINE + "/assets/logo.svg"
-    if os.path.exists(f):
-        t = re.sub(r"<\?xml[^>]*\?>|<!DOCTYPE[^>]*>", "", open(f).read()).strip()
-        m = re.search(r"<svg\b[^>]*>", t)
-        if m:
-            t = (
-                t[: m.start()]
-                + re.sub(r'\s(width|height|style|class)="[^"]*"', "", m.group(0))
-                + t[m.end() :]
-            )
-        # scope internal ids so a mask/clipPath never collides with page art
-        t = re.sub(r'\bid="([^"]+)"', lambda x: 'id="gxlogo-' + x.group(1) + '"', t)
-        t = re.sub(r'url\(#([^)"\s]+)\)', lambda x: "url(#gxlogo-" + x.group(1) + ")", t)
-        return re.sub(r'(href="#)([^"]+)"', lambda x: x.group(1) + "gxlogo-" + x.group(2) + '"', t)
-
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="150" height="36" viewBox="0 0 150 36"><text x="0" y="27" font-family="Poppins" font-weight="600" font-size="26" fill="#1F2A44">Get<tspan fill="#E4572E">XEO</tspan></text></svg>'
 
 
 PASS_C, WARN_C, FAIL_C = "#5E6B45", "#9A6A1E", "#B0492F"
@@ -288,7 +258,7 @@ def close_art():
 def html_report(b):
     R = b["R"]
     h = b["host"]
-    LG = logo()
+    LG = LOGO_SVG
     foot = (
         lambda: '<div class="foot"><span>GetXEO AEO &amp; SEO Tech Audit</span><span>Purely for illustrative purposes</span></div>'
     )
@@ -322,7 +292,12 @@ def html_report(b):
         pn[0] += 1
         return pn[0]
 
-    o = ['<!doctype html><html><head><meta charset="utf-8"><style>', fonts(), CSS, "</style></head><body>"]
+    o = [
+        '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file://%s/report.css"><style>'
+        % ENGINE,
+        CSS,
+        "</style></head><body>",
+    ]
     grid = (
         '<div class="meta"><div><span class="lbl">Date</span><b>%s</b></div><div><span class="lbl">Pages audited</span><b>%d</b></div><div><span class="lbl">Checks</span><b>%d</b><small>%s</small></div></div>'
         % (b["date"], pgN, nchk, scope)
@@ -748,8 +723,7 @@ def main(wd):
         os.remove(base + ".pdf")
     for _ in range(2):
         subprocess.run(
-            ["node", ENGINE + "/pdf.mjs", os.path.abspath(base + ".html"), base + ".pdf"],
-            env=dict(os.environ, CHROME_PATH=chrome() or "", GX_CHROME_FLAGS=json.dumps(CFLAGS)),
+            print_command("pdf", os.path.abspath(base + ".html"), base + ".pdf"),
             capture_output=True,
             timeout=200,
         )

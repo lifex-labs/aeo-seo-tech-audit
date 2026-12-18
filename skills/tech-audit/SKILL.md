@@ -36,7 +36,7 @@ Run the setup script in this skill's `engine` folder:
 bash "<this skill's folder>/engine/setup.sh"
 ```
 
-It takes a few seconds to a few minutes the first time and does nothing if already done. It copies the engine to `~/getxeo-audit/engine` and installs the pinned packages there. On the user's own computer, say that first. It needs Python 3 and Node.js, uses Chrome if present, and runs on Linux and macOS.
+It takes a few seconds to a few minutes the first time and does nothing if already done. It copies the engine to `~/getxeo-audit/engine` and installs the pinned packages there. On the user's own computer, say that first. It needs Python 3, Node.js and Google Chrome, and runs on Linux and macOS.
 
 It ends with `READY` or `FAILED: <reason>`. On a failure, run it once more. If it fails again, explain the reason in plain words and stop.
 

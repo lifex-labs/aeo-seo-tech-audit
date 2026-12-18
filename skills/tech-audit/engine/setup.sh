@@ -42,24 +42,19 @@ fi
 
 find_chrome() { "$PY" -c "from common import chrome; print(chrome() or '')"; }
 CHROME="$(find_chrome)"
-if [ -z "$CHROME" ]; then
-  log "no Chrome found, downloading Chrome for Testing"
-  node_modules/.bin/browsers install chrome@stable --path "$E/chrome" >/dev/null 2>&1
-  CHROME="$(find_chrome)"
-fi
-[ -n "$CHROME" ] || fail "no Chrome or Chromium was found and it could not be downloaded. Install Google Chrome, then try again."
+[ -n "$CHROME" ] || fail "Google Chrome is not installed. Get it from https://www.google.com/chrome, then try again."
 
 log "testing Chrome"
 self_test() {
   echo '<html><body>GetXEO self-test</body></html>' > selftest.html
   rm -f selftest.pdf
-  CHROME_PATH="$CHROME" GX_CHROME_FLAGS="$("$PY" -c "import json; from common import CFLAGS; print(json.dumps(CFLAGS))")" \
-    node pdf.mjs "$E/selftest.html" "$E/selftest.pdf" >/dev/null 2>&1
+  "$PY" -c "import subprocess, sys; from common import print_command; subprocess.run(print_command('pdf', *sys.argv[1:]), timeout=120)" \
+    "$E/selftest.html" "$E/selftest.pdf" >/dev/null 2>&1
   [ -s selftest.pdf ]
 }
 if ! self_test; then
   # Some Linux containers do not allow Chrome's own sandbox. Never do this on a desktop.
-  if [ "$(uname)" = "Linux" ] && { [ -f /.dockerenv ] || [ -f /run/.containerenv ] || [ -n "${CLAUDE_CODE_REMOTE:-}" ]; }; then
+  if [ "$(uname)" = "Linux" ] && { [ -f /.dockerenv ] || [ -f /run/.containerenv ] || [ ! -d /run/systemd/system ]; }; then
     touch .no-chrome-sandbox
   fi
   self_test || fail "Chrome could not create a test PDF."
